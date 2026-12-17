@@ -56,6 +56,7 @@ if [[ "$(arch)" == "x86_64" ]]; then
   done
   chmod 0666 /dev/kvm || echo "No /dev/kvm"
   modprobe vhost_vsock vhost_net tun || true
+  systemctl start cuttlefish-host-resources.service || do_shutdown
 fi
 
 # Make sure .cache/clang/ModuleCache/ does not grow over time.
@@ -121,6 +122,9 @@ function create_worker() {
 [Service]
 LimitNOFILE=1048576:1048576
 LimitNICE=40
+# Cuttlefish >= 1.60 requires host /var/tmp/cvd/lock pre-created by
+# cuttlefish-host-resources.service, which PrivateTmp=yes hides.
+PrivateTmp=no
 EOF
   
   systemctl stop $SERVICE_NAME || true
