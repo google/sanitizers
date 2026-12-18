@@ -24,7 +24,7 @@
         dpkg --add-architecture i386
         # libasound2t64 and libpulse0 are dynamically linked by Cuttlefish's
         # prebuilt qemu-system-aarch64.
-        ARCH_PACKAGES="adb g++-multilib gcc-multilib libasound2t64 libc6-dev:i386 libpulse0"
+        ARCH_PACKAGES="adb cuttlefish-base cuttlefish-user g++-multilib gcc-multilib libasound2t64 libc6-dev:i386 libpulse0"
       fi
 
       echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
@@ -90,12 +90,6 @@
         wget \
         xfsprogs \
         zlib1g-dev || exit 1
-
-      if [[ "$(arch)" == "x86_64" ]]; then
-        # Fall back to 1.56.0 while 1.57.0 depends on libxml2 (removed in Ubuntu 26.04+).
-        apt ${APT_OPTS} install cuttlefish-base cuttlefish-user || \
-          apt ${APT_OPTS} install cuttlefish-base=1.56.0 cuttlefish-user=1.56.0 || exit 1
-      fi
     ) && exit 0
   done
   exit 1
